@@ -1,0 +1,26 @@
+#!/bin/sh
+# 亚瑟 AX1800 Pro 1GB 首次启动默认自定义配置（只执行一次）
+uci -q batch <<'EOF'
+set system.@system[0].hostname='LibWrt'
+set system.@system[0].timezone='CST-8'
+set system.@system[0].zonename='Asia/Shanghai'
+commit system
+
+set luci.main.mediaurlbase='/luci-static/argon'
+set luci.tcpcong_bbr=command
+set luci.tcpcong_bbr.name='切换到 BBR'
+set luci.tcpcong_bbr.command='/usr/sbin/tcpcong bbr'
+set luci.tcpcong_cubic=command
+set luci.tcpcong_cubic.name='切换到 CUBIC'
+set luci.tcpcong_cubic.command='/usr/sbin/tcpcong cubic'
+set luci.tcpcong_status=command
+set luci.tcpcong_status.name='查看当前 TCP 拥塞控制'
+set luci.tcpcong_status.command='/usr/sbin/tcpcong status'
+set luci.nss_status=command
+set luci.nss_status.name='查看 NSS 加速与内存/频率状态'
+set luci.nss_status.command='/usr/bin/nss-status'
+commit luci
+EOF
+
+chmod +x /usr/sbin/tcpcong /usr/bin/nss-status 2>/dev/null || true
+exit 0

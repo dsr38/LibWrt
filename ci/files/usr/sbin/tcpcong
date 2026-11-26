@@ -1,0 +1,32 @@
+#!/bin/sh
+CONF=/etc/sysctl.d/99-tcpcong.conf
+cur()   { sysctl -n net.ipv4.tcp_congestion_control; }
+avail() { sysctl -n net.ipv4.tcp_available_congestion_control; }
+
+case "${1:-status}" in
+    status)
+        echo "当前算法: $(cur)"
+        echo "可用算法: $(avail)"
+        if [ -f "$CONF" ]; then
+            echo "持久化  : $(cat "$CONF")"
+        else
+            echo "持久化  : 未设置（默认使用 12-tcp-bbr.conf -> bbr）"
+        fi
+        ;;
+    bbr|cubic|reno)
+        alg="$1"
+        case " $(avail) " in
+            *" $alg "*) ;;
+            *) echo "错误: $alg 不在可用列表中（可用: $(avail)）"; exit 1 ;;
+        esac
+        [ "$alg" = bbr ] && modprobe tcp_bbr 2>/dev/null || true
+        printf 'net.ipv4.tcp_congestion_control=%s\n' "$alg" > "$CONF"
+        sysctl -w "net.ipv4.tcp_congestion_control=$alg" >/dev/null
+        echo "已切换到 $alg，并写入 $CONF（重启后保持）"
+        echo "当前算法: $(cur)"
+        ;;
+    *)
+        echo "用法: tcpcong [status|bbr|cubic|reno]"
+        exit 1
+        ;;
+esac
