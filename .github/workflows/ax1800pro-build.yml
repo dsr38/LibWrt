@@ -134,30 +134,64 @@ jobs:
             "CONFIG_ATH11K_MEM_PROFILE_1G=y"
             "CONFIG_NSS_FIRMWARE_VERSION_12_5=y"
             "CONFIG_NSS_MEM_PROFILE_MEDIUM=y"
+            "CONFIG_PACKAGE_nss-firmware-ipq60xx=y"
+            "CONFIG_PACKAGE_kmod-qca-nss-drv=y"
+            "CONFIG_PACKAGE_kmod-qca-nss-ecm=y"
+            "CONFIG_PACKAGE_default-settings-chn=y"
+            "CONFIG_PACKAGE_dnsmasq-full=y"
             "CONFIG_PACKAGE_luci-app-openclash=y"
             "CONFIG_PACKAGE_luci-app-passwall=y"
             "CONFIG_PACKAGE_luci-app-passwall2=y"
             "CONFIG_PACKAGE_luci-app-homeproxy=y"
             "CONFIG_PACKAGE_luci-app-nikki=y"
+            "CONFIG_PACKAGE_nikki=y"
+            "CONFIG_PACKAGE_mihomo-meta=y"
+            "CONFIG_PACKAGE_sing-box=y"
+            "CONFIG_PACKAGE_xray-core=y"
             "CONFIG_PACKAGE_luci-app-mosdns=y"
             "CONFIG_PACKAGE_mosdns=y"
             "CONFIG_PACKAGE_luci-app-adguardhome=y"
+            "CONFIG_PACKAGE_adguardhome=y"
             "CONFIG_PACKAGE_luci-app-smartdns=y"
+            "CONFIG_PACKAGE_smartdns=y"
             "CONFIG_PACKAGE_luci-app-samba4=y"
+            "CONFIG_PACKAGE_samba4-server=y"
             "CONFIG_PACKAGE_luci-app-diskman=y"
             "CONFIG_PACKAGE_luci-app-partexp=y"
             "CONFIG_PACKAGE_luci-app-qbittorrent=y"
+            "CONFIG_PACKAGE_qbittorrent=y"
             "CONFIG_PACKAGE_luci-app-aria2=y"
+            "CONFIG_PACKAGE_aria2=y"
             "CONFIG_PACKAGE_luci-app-openlist2=y"
+            "CONFIG_PACKAGE_openlist2=y"
             "CONFIG_PACKAGE_luci-app-hd-idle=y"
             "CONFIG_PACKAGE_luci-theme-argon=y"
-            "CONFIG_PACKAGE_luci-app-argon-config=y"
+            "CONFIG_PACKAGE_luci-i18n-argon-config-zh-cn=y"
             "CONFIG_PACKAGE_luci-app-cpufreq=y"
             "CONFIG_PACKAGE_luci-app-ttyd=y"
+            "CONFIG_PACKAGE_luci-app-filemanager=y"
+            "CONFIG_PACKAGE_luci-app-nlbwmon=y"
+            "CONFIG_PACKAGE_luci-app-vnstat2=y"
+            "CONFIG_PACKAGE_luci-app-commands=y"
+            "CONFIG_PACKAGE_luci-app-autoreboot=y"
+            "CONFIG_PACKAGE_luci-app-ramfree=y"
+            "CONFIG_PACKAGE_luci-app-watchcat=y"
+            "CONFIG_PACKAGE_luci-app-wol=y"
             "CONFIG_PACKAGE_luci-app-upnp=y"
             "CONFIG_PACKAGE_luci-app-sqm=y"
             "CONFIG_PACKAGE_sqm-scripts-nss=y"
             "CONFIG_PACKAGE_kmod-tcp-bbr=y"
+            "CONFIG_PACKAGE_zram-swap=y"
+            "CONFIG_PACKAGE_kmod-fs-ntfs3=y"
+            "CONFIG_PACKAGE_kmod-usb-net-qmi-wwan=y"
+          )
+          FORBIDDEN_SYMBOLS=(
+            "CONFIG_PACKAGE_dnsmasq=y"
+            "CONFIG_PACKAGE_luci-app-dockerman=y"
+            "CONFIG_PACKAGE_docker=y"
+            "CONFIG_PACKAGE_dockerd=y"
+            "CONFIG_PACKAGE_containerd=y"
+            "CONFIG_PACKAGE_luci-app-netspeedtest=y"
           )
           FAILED=0
           for sym in "${REQUIRED_SYMBOLS[@]}"; do
@@ -167,6 +201,18 @@ jobs:
               echo "DROPPED  $sym"
               FAILED=1
             fi
+          done
+          for sym in "${FORBIDDEN_SYMBOLS[@]}"; do
+            if grep -Fxq "$sym" .config; then
+              echo "UNWANTED $sym"
+              FAILED=1
+            else
+              echo "ABSENT   $sym"
+            fi
+          done
+          echo "=== Diff Requested =y vs Generated .config ==="
+          grep -E '^CONFIG_[^=]+=y$' ci/ax1800pro-1g.config | while read -r line; do
+            grep -Fxq "$line" .config || echo "NOTE: missing/changed in .config: $line"
           done
           test "$FAILED" -eq 0
 
